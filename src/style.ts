@@ -143,8 +143,8 @@ button.card.revoke { opacity: 1; outline: 1px dashed var(--error); outline-offse
 .header {
   grid-row: 1;
   grid-column: 1;
-  align-self: start;
-  justify-self: start;
+  align-self: center;
+  justify-self: center;
   display: flex;
   flex-direction: column;
   align-items: center;
