@@ -35,3 +35,17 @@ test('best card is the lowest of equals', () => {
 test('minimax', () => {
   assert.deepEqual(contractFromMinimax('5HDE-500'), { level: 5, strain: 'H', declarer: 'E' });
 });
+
+test('an ending can start with any seat on lead', () => {
+  const ending = handsFromPbn('N:A.K.. K.A.. Q.Q.. J.J..');
+  const play = { contract: { strain: 'NT', declarer: 'S' }, leader: 'E', played: ['SK', 'SQ', 'SJ', 'SA'] };
+  const pos = position(ending, play);
+  assert.equal(pos.lastTrick.leader, 'E');
+  assert.equal(pos.lastTrick.winner, 'N');
+  assert.equal(pos.next, 'N');
+});
+
+test('without a leader, declarer\'s left-hand opponent leads', () => {
+  const play = { contract: { strain: 'NT', declarer: 'S' }, played: [] };
+  assert.equal(position(hands, play).next, 'W');
+});

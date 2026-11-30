@@ -215,7 +215,7 @@ export class BridgePlayElement extends HTMLElement {
     if (pos.next) state = `${t.toPlay}: ${t.seats[pos.next]}`;
     else {
       state = t.done;
-      if (c.level) {
+      if (c.level && this.#deal && handSize(this.#deal.hands.N) === 13) {
         const diff = pos.won[sideOf(c.declarer)] - c.level - 6;
         state += `: ${diff === 0 ? '=' : diff > 0 ? `+${diff}` : `−${-diff}`}`;
       }

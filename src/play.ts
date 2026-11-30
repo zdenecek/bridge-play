@@ -10,6 +10,8 @@ export interface PlayContract {
 export interface Play {
   contract: PlayContract;
   played: string[];
+  /** Who leads to the first trick; declarer's left-hand opponent when not set, any seat in an ending. */
+  leader?: Seat;
   /** Declarer plays alone, without the trick numbers, against defenders who always play a best card. */
   auto?: boolean;
   /** In auto play, the defenders' hands stay hidden until the hand is played out. */
@@ -66,7 +68,7 @@ function legalCards(hand: Hand, trick: string[]): Set<string> {
 export function position(start: Hands, play: Play): Position {
   const hands = copyHands(start);
   let startHands = copyHands(hands);
-  let leader = nextSeat(play.contract.declarer);
+  let leader = play.leader ?? nextSeat(play.contract.declarer);
   let trick: string[] = [];
   let lastTrick: Trick | null = null;
   const tricks: Trick[] = [];
