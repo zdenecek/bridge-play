@@ -22,6 +22,7 @@ export interface PlayTexts {
   helpTitle: string;
   help: string[];
   stop: string;
+  revoke: string;
 }
 
 export const cs: PlayTexts = {
@@ -53,6 +54,7 @@ export const cs: PlayTexts = {
     'Uprostřed je rozehraný zdvih; dokončený zůstane vidět, dokud se nevynese další, a vítězná karta je zvýrazněná. Vpravo dole je pro kontrolu minulý zdvih, tučně vítězná karta.',
   ],
   stop: 'Ukončit sehrávku',
+  revoke: 'Renonc: karta nepřiznává barvu',
 };
 
 export const en: PlayTexts = {
@@ -84,4 +86,5 @@ export const en: PlayTexts = {
     'The trick in progress is in the middle; a finished one stays until the next lead, with the winning card marked. The last trick is shown at the bottom right, the winning card in bold.',
   ],
   stop: 'Stop playing',
+  revoke: 'Revoke: the card does not follow suit',
 };

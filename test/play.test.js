@@ -49,3 +49,14 @@ test('without a leader, declarer\'s left-hand opponent leads', () => {
   const play = { contract: { strain: 'NT', declarer: 'S' }, played: [] };
   assert.equal(position(hands, play).next, 'W');
 });
+
+test('a revoke is dropped unless revokes are allowed', () => {
+  const strict = { contract: { strain: 'NT', declarer: 'S' }, played: ['DA', 'C2'] };
+  position(hands, strict);
+  assert.deepEqual(strict.played, ['DA']);
+  const td = { ...strict, played: ['DA', 'C2'], revokes: true };
+  const pos = position(hands, td);
+  assert.deepEqual(td.played, ['DA', 'C2']);
+  assert.ok(pos.revoked.has('C2'));
+  assert.ok(pos.playable.size > pos.legal.size);
+});

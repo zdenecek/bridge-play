@@ -153,14 +153,21 @@ export class BridgePlayElement extends HTMLElement {
     this.#valuesKey = key;
     this.#values = null;
     clearTimeout(this.#timer);
-    if (!pos.next || !this.#solver) return;
+    if (!pos.next) return;
+    const defending = play.auto && sideOf(pos.next) !== sideOf(play.contract.declarer);
+    // The solver cannot take a trick with a revoke in it; defenders then just follow with their lowest card.
+    if (pos.trick.some((c) => pos.revoked.has(c))) {
+      if (defending) this.#defend(pos, new Map(), key);
+      return;
+    }
+    if (!this.#solver) return;
     this.#solver
       .then((solver) => cardValues(solver, play, pos))
       .then((values) => {
         if (this.#valuesKey !== key) return;
         this.#values = values;
         this.#failed = false;
-        if (play.auto && sideOf(pos.next!) !== sideOf(play.contract.declarer)) this.#defend(pos, values, key);
+        if (defending) this.#defend(pos, values, key);
         this.#render();
       })
       .catch((e) => {
@@ -172,7 +179,7 @@ export class BridgePlayElement extends HTMLElement {
 
   /** A defender's best card, after a pause, longer before a new lead so the last trick can be seen. */
   #defend(pos: Position, values: Map<string, number>, key: string) {
-    const card = bestCard(pos.legal, values);
+    const card = values.size ? bestCard(pos.legal, values) : bestCard(pos.legal, new Map([...pos.legal].map((c) => [c, 0])));
     const wait = !pos.trick.length && pos.lastTrick ? 1600 : 450;
     this.#timer = setTimeout(() => {
       if (this.#valuesKey !== key || !card || !this.#play) return;
@@ -258,9 +265,10 @@ export class BridgePlayElement extends HTMLElement {
           const card = suit + rank;
           if (!clickable) return h('span', { class: 'card' }, rank);
           const legal = pos.legal.has(card);
+          const revoke = !legal && pos.playable.has(card);
           const value = legal ? values?.get(card) : undefined;
           const grade = value === undefined ? '' : ` v${Math.min(2, best - value)}`;
-          return h('button', { type: 'button', class: `card${grade}`, 'data-card': card, disabled: !legal },
+          return h('button', { type: 'button', class: `card${grade}${revoke ? ' revoke' : ''}`, 'data-card': card, disabled: !legal && !revoke, title: revoke ? t.revoke : null },
             rank, value === undefined ? null : h('sub', {}, String(value)));
         });
       };
@@ -274,8 +282,9 @@ export class BridgePlayElement extends HTMLElement {
           const bySeat = trickSeats(shown.cards, shown.leader);
           return h('div', { class: `trick${pos.trick.length ? '' : ' done'}` }, SEATS.map((seat) => {
             const card = bySeat[seat];
-            const cls = `tc tc-${seat.toLowerCase()}${card ? ' has' : ''}${shown.winner === seat ? ' won' : ''}${pos.next === seat ? ' next' : ''}`;
-            return h('span', { class: cls }, card ? cardNodes(card) : seat);
+            const revoke = !!card && pos.revoked.has(card);
+            const cls = `tc tc-${seat.toLowerCase()}${card ? ' has' : ''}${shown.winner === seat ? ' won' : ''}${pos.next === seat ? ' next' : ''}${revoke ? ' revoke' : ''}`;
+            return h('span', { class: cls, title: revoke ? t.revoke : null }, card ? cardNodes(card) : seat);
           }));
         })()
       : this.#compass(deal, t);
@@ -300,7 +309,7 @@ export class BridgePlayElement extends HTMLElement {
       last && lastCards ? h('figure', { class: 'last', title: t.lastTrickHelp },
         h('figcaption', {}, t.lastTrick),
         h('div', { class: 'last-grid' }, SEATS.map((seat) =>
-          h('span', { class: `lt-${seat.toLowerCase()}${last.winner === seat ? ' won' : ''}` }, lastCards[seat] ? cardNodes(lastCards[seat]!) : null)))) : null);
+          h('span', { class: `lt-${seat.toLowerCase()}${last.winner === seat ? ' won' : ''}${lastCards[seat] && pos.revoked.has(lastCards[seat]!) ? ' revoke' : ''}` }, lastCards[seat] ? cardNodes(lastCards[seat]!) : null)))) : null);
 
     return h('div', { class: 'board' },
       SEATS.map(hand),

@@ -16,6 +16,8 @@ export interface Play {
   auto?: boolean;
   /** In auto play, the defenders' hands stay hidden until the hand is played out. */
   hideDefenders?: boolean;
+  /** Any card held may be played, also one that does not follow suit, as a tournament director needs. */
+  revokes?: boolean;
 }
 
 export interface Trick {
@@ -37,7 +39,12 @@ export interface Position {
   lastTrick: Trick | null;
   /** Every finished trick in order. */
   tricks: Trick[];
+  /** Cards the player next may play by the rules. */
   legal: Set<string>;
+  /** Cards the player next may click: the legal ones, or every card held when revokes are allowed. */
+  playable: Set<string>;
+  /** Cards played so far that did not follow suit though they could have. */
+  revoked: Set<string>;
 }
 
 const higher = (a: string, b: string) => RANKS.indexOf(a) < RANKS.indexOf(b);
@@ -74,13 +81,18 @@ export function position(start: Hands, play: Play): Position {
   const tricks: Trick[] = [];
   const won = { NS: 0, EW: 0 };
   const total = handSize(hands.N);
+  const revoked = new Set<string>();
   let count = 0;
 
   for (const card of play.played) {
     if (count >= 4 * total) break;
     let seat = leader;
     for (let i = 0; i < trick.length; i++) seat = nextSeat(seat);
-    if (!legalCards(hands[seat], trick).has(card)) break;
+    const legal = legalCards(hands[seat], trick);
+    if (!legal.has(card)) {
+      if (!play.revokes || !hands[seat][card[0] as Suit].includes(card[1]!)) break;
+      revoked.add(card);
+    }
     hands[seat][card[0] as Suit] = hands[seat][card[0] as Suit].replace(card[1]!, '');
     trick.push(card);
     count++;
@@ -99,7 +111,9 @@ export function position(start: Hands, play: Play): Position {
   let next: Seat | null = leader;
   for (let i = 0; i < trick.length; i++) next = nextSeat(next);
   if (count >= 4 * total) next = null;
-  return { hands, startHands, trick, leader, next, won, lastTrick, tricks, legal: next ? legalCards(hands[next], trick) : new Set() };
+  const legal = next ? legalCards(hands[next], trick) : new Set<string>();
+  const playable = next && play.revokes ? legalCards(hands[next], []) : legal;
+  return { hands, startHands, trick, leader, next, won, lastTrick, tricks, legal, playable, revoked };
 }
 
 /** Who sits where in the current or last trick, for drawing it. */

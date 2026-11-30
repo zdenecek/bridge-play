@@ -134,6 +134,8 @@ button { font: inherit; }
 button.card { cursor: pointer; }
 button.card:hover:not(:disabled) { outline: 2px solid var(--accent); outline-offset: -1px; }
 button.card:disabled { opacity: 0.6; cursor: default; }
+button.card.revoke { opacity: 1; outline: 1px dashed var(--error); outline-offset: -1px; color: var(--muted); }
+.tc.revoke, .last-grid .revoke { box-shadow: 0 0 0 1px var(--error); border-radius: 0.3em; }
 .v0 { background: color-mix(in srgb, #32ad01 22%, transparent); }
 .v1 { background: color-mix(in srgb, #ff9b00 28%, transparent); }
 .v2 { background: color-mix(in srgb, #ff3b30 22%, transparent); }
