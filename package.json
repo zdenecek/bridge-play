@@ -1,0 +1,37 @@
+{
+  "name": "bridge-play",
+  "version": "0.1.0",
+  "description": "Double dummy play of a bridge deal in the browser: the <bridge-play> element and the play logic behind it",
+  "license": "UNLICENSED",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./element": {
+      "types": "./dist/element.d.ts",
+      "default": "./dist/element.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "prepare": "tsc -p tsconfig.json",
+    "test": "npm run build && node --test test/*.test.js"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.0"
+  },
+  "typesVersions": {
+    "*": {
+      "element": [
+        "dist/element.d.ts"
+      ]
+    }
+  }
+}
